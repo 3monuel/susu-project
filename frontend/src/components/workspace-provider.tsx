@@ -117,13 +117,28 @@ function useWorkspaceStore(initial?: Workspace) {
       }-${meta.id.slice(0, 8)}`,
     };
       try {
-      const savedProject = await repository.createProject(record);
-      await load();
-      return savedProject;
-    } catch (cause) {
-      setError(`No se guardó el proyecto. ${messageFor(cause)}`);
-      return null;
-    }
+  const savedProject = await repository.createProject(record);
+  await load();
+
+  // Conserva las propiedades locales y usa los datos confirmados al guardar.
+  const savedRecord: ProjectRecord = {
+    ...record,
+    ...savedProject,
+  };
+
+  apply({
+    ...state.current,
+    projects: [
+      ...state.current.projects.filter((project) => project.id !== savedRecord.id),
+      savedRecord,
+    ],
+  });
+
+  return savedRecord;
+} catch (cause) {
+  setError(`No se guardó el proyecto. ${messageFor(cause)}`);
+  return null;
+}
   };
 
   const addTaskRecord = async (
