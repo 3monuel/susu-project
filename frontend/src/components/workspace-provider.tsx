@@ -116,10 +116,10 @@ function useWorkspaceStore(initial?: Workspace) {
           .replace(/^-|-$/g, "") || "proyecto"
       }-${meta.id.slice(0, 8)}`,
     };
-    try {
-      await repository.createProject(record);
+      try {
+      const savedProject = await repository.createProject(record);
       await load();
-      return record;
+      return savedProject;
     } catch (cause) {
       setError(`No se guardó el proyecto. ${messageFor(cause)}`);
       return null;
